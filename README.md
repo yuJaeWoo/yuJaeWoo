@@ -1,52 +1,35 @@
-![header](https://capsule-render.vercel.app/api?type=waving&color=0A66C2&height=100&section=header&text=&fontSize=90)
+<a id="play"></a>
 
-⌨ ➕ 🎨</br>
-<a href="https://medium.com/painting-mini"><img src="https://img.shields.io/badge/MyBlog-000000?style=flat-square&logo=Medium&logoColor=white"/></a>
-<a href="https://www.instagram.com/painting_mini/"><img src="https://img.shields.io/badge/MyHobby-E4405F?style=flat-square&logo=Instagram&logoColor=white"/></a>
+<p align="center">
+  <img src="https://game.140-238-0-36.sslip.io/screen.svg" width="720" alt="yuJaeWoo의 도트 마을: 아래 버튼을 누르면 캐릭터가 움직입니다" />
+</p>
 
-🖍 LANGUAGE
-</br>
-<img src="https://img.shields.io/badge/Korean-0A66C2?style=flat-square"/>
-<img src="https://img.shields.io/badge/Javascript-0A66C2?style=flat-square&logo=javascript&logoColor=white"/>
-<img src="https://img.shields.io/badge/Typescript-0A66C2?style=flat-square&logo=typescript&logoColor=white"/>
-<img src="https://img.shields.io/badge/Java-0A66C2?style=flat-square"/>
-</br>
+<p align="center">
+  <a href="https://game.140-238-0-36.sslip.io/go/up"><img src="game/assets/btn-up.svg" width="56" alt="위로 이동" /></a><br />
+  <a href="https://game.140-238-0-36.sslip.io/go/left"><img src="game/assets/btn-left.svg" width="56" alt="왼쪽으로 이동" /></a>
+  <a href="https://game.140-238-0-36.sslip.io/go/a"><img src="game/assets/btn-a.svg" width="56" alt="A: 조사하기" /></a>
+  <a href="https://game.140-238-0-36.sslip.io/go/right"><img src="game/assets/btn-right.svg" width="56" alt="오른쪽으로 이동" /></a><br />
+  <a href="https://game.140-238-0-36.sslip.io/go/down"><img src="game/assets/btn-down.svg" width="56" alt="아래로 이동" /></a>
+</p>
 
-🪟 FRONT
-</br>
-<img src="https://img.shields.io/badge/React-0A66C2?style=flat-square&logo=react&logoColor=white"/>
-<img src="https://img.shields.io/badge/Next.JS-0A66C2?style=flat-square&logo=Next.js&logoColor=white"/>
-<img src="https://img.shields.io/badge/Tailwind-0A66C2?style=flat-square&logo=Tailwind CSS&logoColor=white"/>
-<img src="https://img.shields.io/badge/StyledComponents-0A66C2?style=flat-square&logo=styled-components&logoColor=white"/>
-</br>
+<p align="center">
+  <sub>버튼을 한 번 누르면 한 칸 이동합니다. 모든 방문자가 캐릭터 하나를 함께 움직여요.</sub>
+</p>
 
-🧮 BACK
-</br>
-<img src="https://img.shields.io/badge/Node.js-0A66C2?style=flat-square&logo=Node.js&logoColor=white"/>
-<img src="https://img.shields.io/badge/Express-0A66C2?style=flat-square&logo=Express&logoColor=white"/>
-<img src="https://img.shields.io/badge/NestJs-0A66C2?style=flat-square&logo=Nestjs&logoColor=white"/>
-<img src="https://img.shields.io/badge/Spring-0A66C2?style=flat-square&logo=Spring&logoColor=white"/>
-<img src="https://img.shields.io/badge/MySql-0A66C2?style=flat-square&logo=mysql&logoColor=white"/>
-<img src="https://img.shields.io/badge/Redis-0A66C2?style=flat-square&logo=redis&logoColor=white"/>
-</br>
+<p align="center">
+  📚 <a href="https://medium.com/painting-mini"><b>BLOG</b></a> ·
+  🎨 <a href="https://www.instagram.com/painting_mini/"><b>HOBBY</b></a> ·
+  📮 <a href="mailto:yoo8960@gmail.com"><b>MAIL</b></a>
+</p>
 
-🧰 TOOLS
-</br>
-<img src="https://img.shields.io/badge/VSCode-0A66C2?style=flat-square&logo=Visual Studio Code&logoColor=white"/>
-<img src="https://img.shields.io/badge/WebStorm-0A66C2?style=flat-square&logo=webstorm&logoColor=white"/>
-<img src="https://img.shields.io/badge/Jenkins-0A66C2?style=flat-square&logo=Jenkins&logoColor=white"/>
-<img src="https://img.shields.io/badge/AWS-0A66C2?style=flat-square&logo=Amazon AWS&logoColor=white"/>
-<img src="https://img.shields.io/badge/Docker-0A66C2?style=flat-square&logo=Docker&logoColor=white"/>
-<img src="https://img.shields.io/badge/Jira-0A66C2?style=flat-square&logo=Jira&logoColor=white"/>
-<img src="https://img.shields.io/badge/Postman-0A66C2?style=flat-square&logo=postman&logoColor=white"/>
-<img src="https://img.shields.io/badge/RedisInsight-0A66C2?style=flat-square&logo=Redis&logoColor=white"/>
-<img src="https://img.shields.io/badge/Confluence-0A66C2?style=flat-square&logo=Confluence&logoColor=white"/>
-<img src="https://img.shields.io/badge/Sourcetree-0A66C2?style=flat-square&logo=Sourcetree&logoColor=white"/>
-</br>
+<details>
+<summary>🎒 인벤토리 (기술 스택)</summary>
 
-🧶 How to reach me: </br>
-email: yoo8960@gmail.com
-</br>
+| | |
+|---|---|
+| **LANGUAGE** | Korean, JavaScript, TypeScript, Java |
+| **FRONT** | React, Next.js, Tailwind, styled-components |
+| **BACK** | Node.js, Express, NestJS, Spring, MySQL, Redis |
+| **TOOLS** | VSCode, WebStorm, Jenkins, AWS, Docker, Jira, Postman, RedisInsight, Confluence, Sourcetree |
 
-![Anurag's GitHub stats](https://github-readme-stats.vercel.app/api?username=yuJaeWoo&show_icons=true&theme=cobalt2)
-![Footer](https://capsule-render.vercel.app/api?type=waving&color=0A66C2&height=100&section=footer)
+</details>
