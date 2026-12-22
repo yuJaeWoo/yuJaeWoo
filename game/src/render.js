@@ -111,6 +111,18 @@ export function isNight(date) {
 
 const GROUND = ground() + pond();
 
+// 움직이지 않는 배경 전체. 실시간 GIF(live.js)가 픽셀로 바꿔 쓴다.
+export function scenery(night) {
+  let out = GROUND;
+  MAP.forEach((row, y) => [...row].forEach((tile, x) => {
+    const id = { T: 'tree', M: 'mailbox', C: 'cat' }[tile];
+    if (id) out += use(id, x * T, y * T);
+  }));
+  // 지붕이 맨 윗줄 나무를 가리도록 건물을 나중에 그린다.
+  out += building(1, 1, '#d9534f', '#b03a3a', 'anvil') + building(6, 1, '#4d7fd6', '#345fae', 'book') + building(11, 1, '#9b6bd3', '#7a4bb0', 'brush');
+  return out + (night ? nightfall() : '');
+}
+
 export function render(s, date = new Date()) {
   const night = isNight(date);
   const defs = Object.entries(SPRITES).map(([id, rows]) => `<g id="${id}">${spriteRects(rows)}</g>`).join('');

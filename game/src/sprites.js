@@ -1,5 +1,5 @@
 // 문자 하나가 픽셀 하나인 도트 그림. '.'은 투명.
-const COLORS = {
+export const COLORS = {
   k: '#1f1a2e', h: '#6b3e26', s: '#f6c9a0', b: '#0a66c2', c: '#4d9be6', p: '#3a3f5c', w: '#ffffff',
   r: '#e4405f', y: '#ffd23f', g: '#2f7d4a', G: '#4caf62', l: '#8fdc7a', t: '#7a4a2b',
   o: '#e8923a', O: '#b8622a', m: '#c9d1d9', M: '#8b949e',

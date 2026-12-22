@@ -107,3 +107,22 @@ test('HTTP: 이동 후 프로필로 돌아가고 저장된다', async (t) => {
 test('문구의 특수문자를 이스케이프한다', () => {
   assert.ok(!render(at(7, 4, { message: ['<script>'] })).includes('<script>'));
 });
+
+test('실시간 GIF: 탭은 페이지를 옮기지 않고, 새 프레임이 흘러온다', async (t) => {
+  const file = join(mkdtempSync(join(tmpdir(), 'village-')), 'save.json');
+  const app = createApp({ store: createStore(file), profileUrl: 'https://example.com', cooldownMs: 0 });
+  await new Promise((r) => app.listen(0, r));
+  t.after(() => { app.stopLive(); app.close(); });
+  const base = `http://127.0.0.1:${app.address().port}`;
+  const res = await fetch(`${base}/live.gif`);
+  assert.equal(res.headers.get('content-type'), 'image/gif');
+  const reader = res.body.getReader();
+  const first = await reader.read();
+  assert.equal(Buffer.from(first.value).subarray(0, 6).toString(), 'GIF89a');
+
+  const tap = await fetch(`${base}/tap/down`, { headers: { 'user-agent': 'Mozilla/5.0' } });
+  assert.equal(tap.status, 204);
+  const update = await reader.read();
+  assert.ok(update.value.length > 100);
+  await reader.cancel();
+});

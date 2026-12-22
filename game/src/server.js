@@ -4,6 +4,7 @@ import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ACTIONS, act, isValid, newGame } from './world.js';
 import { render } from './render.js';
+import { createLive } from './live.js';
 
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|curl|wget|python-requests/i;
 
@@ -20,10 +21,13 @@ export function createStore(file) {
     state = newGame();
   }
   mkdirSync(dirname(file), { recursive: true });
+  const listeners = new Set();
   return {
     get: () => state,
+    subscribe: (listener) => listeners.add(listener),
     set(next) {
       state = next;
+      for (const listener of listeners) listener(state);
       // 쓰는 도중 꺼져도 저장이 깨지지 않도록 임시 파일을 만든 뒤 바꿔치기한다.
       try {
         writeFileSync(`${file}.tmp`, JSON.stringify(state));
@@ -37,6 +41,7 @@ export function createStore(file) {
 
 export function createApp({ store, profileUrl, cooldownMs = 300 }) {
   const lastMove = new Map();
+  const live = createLive(store);
 
   const tooFast = (ip) => {
     const now = Date.now();
@@ -46,7 +51,7 @@ export function createApp({ store, profileUrl, cooldownMs = 300 }) {
     return false;
   };
 
-  return createServer((req, res) => {
+  const server = createServer((req, res) => {
     const send = (status, headers = {}, body = '') => {
       // GitHub 이미지 프록시(camo)와 브라우저가 이전 화면을 보관하지 않게 한다.
       res.writeHead(status, { 'Cache-Control': 'no-cache, no-store, must-revalidate, max-age=0', Expires: '0', ...headers });
@@ -58,21 +63,26 @@ export function createApp({ store, profileUrl, cooldownMs = 300 }) {
     if (path === '/screen.svg') {
       return send(200, { 'Content-Type': 'image/svg+xml; charset=utf-8', 'X-Content-Type-Options': 'nosniff' }, render(store.get()));
     }
+    if (path === '/live.gif' && req.method === 'GET') return live.connect(req, res);
     if (path === '/healthz') return send(200, { 'Content-Type': 'text/plain' }, 'ok');
-    if (path === '/robots.txt') return send(200, { 'Content-Type': 'text/plain' }, 'User-agent: *\nDisallow: /go/\n');
+    if (path === '/robots.txt') return send(200, { 'Content-Type': 'text/plain' }, 'User-agent: *\nDisallow: /go/\nDisallow: /tap/\n');
 
-    const action = path.startsWith('/go/') ? path.slice(4) : null;
+    // /go/* 는 프로필로 돌려보내고, /tap/* 은 204로 답해 브라우저가 페이지를 옮기지 않게 한다.
+    const [, kind, action] = /^\/(go|tap)\/(\w+)$/.exec(path) ?? [];
     if (ACTIONS.includes(action)) {
       // 프록시가 마지막에 붙인 주소만 믿는다. 앞쪽 값은 방문자가 꾸밀 수 있다.
       const ip = req.headers['x-forwarded-for']?.split(',').at(-1).trim() || req.socket.remoteAddress;
       const prefetch = /prefetch/i.test(req.headers['sec-purpose'] ?? req.headers.purpose ?? '');
       const human = req.method === 'GET' && !prefetch && !BOT.test(req.headers['user-agent'] ?? '');
       if (human && !tooFast(ip)) store.set(act(store.get(), action));
-      return send(302, { Location: profileUrl });
+      return kind === 'tap' ? send(204) : send(302, { Location: profileUrl });
     }
     if (path === '/') return send(302, { Location: profileUrl });
     return send(404, { 'Content-Type': 'text/plain' }, 'not found');
   });
+  server.on('close', live.close);
+  server.stopLive = live.close;
+  return server;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -80,5 +90,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const store = createStore(resolve(process.env.SAVE_FILE ?? 'data/save.json'));
   const app = createApp({ store, profileUrl: process.env.PROFILE_URL ?? 'https://github.com/yuJaeWoo#play' });
   app.listen(port, () => console.log(`listening on :${port}`));
-  for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => app.close(() => process.exit(0)));
+  for (const signal of ['SIGINT', 'SIGTERM']) {
+    process.on(signal, () => {
+      app.stopLive(); // 열린 실시간 연결이 종료를 막지 않게 먼저 끊는다.
+      app.close(() => process.exit(0));
+    });
+  }
 }
