@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ACTIONS, MAP, POTS, WIDTH, act, isValid, newGame, reachable, walkable } from '../src/world.js';
 import { SPRITES } from '../src/sprites.js';
-import { isNight, render } from '../src/render.js';
+import { render } from '../src/render.js';
+import { isNight } from '../src/scene.js';
 import { createApp, createStore } from '../src/server.js';
 
 const at = (x, y, extra = {}) => ({ ...newGame(), x, y, pots: [{ x: 0, y: 3 }], ...extra });
@@ -59,7 +60,7 @@ test('무작위로 오래 플레이해도 상태가 유효하다', () => {
 
 test('모든 문구의 글자가 폰트에 들어 있다', () => {
   const have = new Set(readFileSync(new URL('../assets/font-chars.txt', import.meta.url), 'utf8'));
-  const need = readFileSync(new URL('../src/content.js', import.meta.url), 'utf8').match(/[^\x00-\x7F]/g);
+  const need = ['content.js', 'play.js', 'play.html'].map((f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')).join('').match(/[^\x00-\x7F]/g);
   assert.deepEqual([...new Set(need)].filter((c) => !have.has(c)), []);
 });
 
@@ -108,21 +109,43 @@ test('문구의 특수문자를 이스케이프한다', () => {
   assert.ok(!render(at(7, 4, { message: ['<script>'] })).includes('<script>'));
 });
 
-test('실시간 GIF: 탭은 페이지를 옮기지 않고, 새 프레임이 흘러온다', async (t) => {
+test('실시간: 이동하면 접속자에게 바로 전달되고, 잘못된 요청은 거절한다', async (t) => {
   const file = join(mkdtempSync(join(tmpdir(), 'village-')), 'save.json');
-  const app = createApp({ store: createStore(file), profileUrl: 'https://example.com', cooldownMs: 0 });
+  const store = createStore(file);
+  const app = createApp({ store, profileUrl: 'https://example.com' });
   await new Promise((r) => app.listen(0, r));
-  t.after(() => { app.stopLive(); app.close(); });
+  t.after(() => { app.stopRealtime(); app.close(); });
   const base = `http://127.0.0.1:${app.address().port}`;
-  const res = await fetch(`${base}/live.gif`);
-  assert.equal(res.headers.get('content-type'), 'image/gif');
-  const reader = res.body.getReader();
-  const first = await reader.read();
-  assert.equal(Buffer.from(first.value).subarray(0, 6).toString(), 'GIF89a');
+  const post = (body, type = 'application/json') => fetch(`${base}/act`, { method: 'POST', headers: { 'content-type': type }, body });
 
-  const tap = await fetch(`${base}/tap/down`, { headers: { 'user-agent': 'Mozilla/5.0' } });
-  assert.equal(tap.status, 204);
-  const update = await reader.read();
-  assert.ok(update.value.length > 100);
+  const reader = (await fetch(`${base}/events`)).body.pipeThrough(new TextDecoderStream()).getReader();
+  assert.match((await reader.read()).value, /"viewers":1/);
+
+  const res = await post('["down","down"]');
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).state.steps, 2);
+  assert.match((await reader.read()).value, /"steps":2/);
   await reader.cancel();
+
+  assert.equal((await post('["down"]', 'text/plain')).status, 415);
+  assert.equal((await post('["constructor"]')).status, 400);
+  assert.equal((await post('{oops')).status, 400);
+  assert.equal((await post('x'.repeat(5000))).status, 413);
+  assert.equal(store.get().steps, 2);
+
+  const many = JSON.stringify(Array(8).fill('a'));
+  const codes = await Promise.all(Array.from({ length: 6 }, () => post(many).then((r) => r.status)));
+  assert.ok(codes.includes(429), '지나치게 빠른 요청은 제한한다');
+});
+
+test('게임 페이지와 필요한 파일만 공개한다', async (t) => {
+  const file = join(mkdtempSync(join(tmpdir(), 'village-')), 'save.json');
+  const app = createApp({ store: createStore(file), profileUrl: 'https://example.com' });
+  await new Promise((r) => app.listen(0, r));
+  t.after(() => { app.stopRealtime(); app.close(); });
+  const status = async (path) => (await fetch(`http://127.0.0.1:${app.address().port}${path}`)).status;
+  for (const path of ['/play', '/font.woff2', '/js/play.js', '/js/world.js', '/js/content.js', '/js/sprites.js', '/js/scene.js']) {
+    assert.equal(await status(path), 200, path);
+  }
+  for (const path of ['/js/server.js', '/data/save.json', '/js/..%2fserver.js']) assert.equal(await status(path), 404, path);
 });

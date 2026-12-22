@@ -1,6 +1,6 @@
 # 도트 마을 게임 서버
 
-GitHub 프로필 README 안에서 버튼으로 플레이하는 게임입니다. 버튼(`/go/*`)을 누르면 서버가 캐릭터를 옮긴 뒤 프로필로 돌려보내고, README의 `/screen.svg`가 새 화면을 보여줍니다. 외부 라이브러리와 DB 없이 Node.js만 사용합니다.
+GitHub 프로필 README 안에서 버튼으로 플레이하는 게임입니다. 버튼(`/go/*`)을 누르면 서버가 캐릭터를 옮긴 뒤 프로필로 돌려보내고, README의 `/screen.svg`가 새 화면을 보여줍니다. `/play`는 새로고침 없이 키보드와 터치로 움직이는 실시간 게임이며, 프로필과 같은 캐릭터를 움직입니다. 외부 라이브러리와 DB 없이 Node.js만 사용합니다.
 
 ## Oracle Cloud에 배포하기
 
@@ -64,7 +64,8 @@ scripts/apply-readme.sh https://여기에-주소
 |---|---|
 | 대사, 기술 스택 | `src/content.js` (수정 후 `scripts/build-font.sh` 실행) |
 | 지도, 규칙 | `src/world.js` |
-| 도트 그림 | `src/sprites.js`, `src/render.js` |
+| 도트 그림 | `src/sprites.js`, `src/scene.js`, `src/render.js` |
+| 실시간 게임 페이지 | `src/play.html`, `src/play.js` (한글 수정 후 `scripts/build-font.sh` 실행) |
 | 프로필 배치, 링크 | `README.template.md` |
 
 테스트는 `npm test`로 실행합니다.

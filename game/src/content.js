@@ -27,9 +27,9 @@ export const PAGES = {
     ['[도구]', 'VSCode, WebStorm, Jenkins', 'AWS, Docker, Jira'],
     ['[도구]', 'Postman, RedisInsight', 'Confluence, Sourcetree'],
   ],
-  library: [['개발 이야기가 꽂혀 있다.', '화면 아래 BLOG 링크에서', '읽을 수 있다.']],
-  studio: [['작은 미니어처를 칠하는 곳.', '작품은 화면 아래 HOBBY', '링크에서 볼 수 있다.']],
-  mailbox: [['편지를 보낼 수 있다.', '화면 아래 MAIL 링크를', '이용하자.']],
+  library: [['개발 이야기가 꽂혀 있다.', 'BLOG 링크를 열면', '읽을 수 있다.']],
+  studio: [['작은 미니어처를 칠하는 곳.', 'HOBBY 링크를 열면', '작품을 볼 수 있다.']],
+  mailbox: [['편지를 보낼 수 있다.', 'MAIL 링크를 열어 보자.']],
   cat: [
     ['야옹.'],
     ['야옹. (모두가 함께', '이 캐릭터를 움직인대.)'],
@@ -38,3 +38,10 @@ export const PAGES = {
 };
 
 export const LABELS = { steps: '걸음', pots: '물감', clears: '완성' };
+
+// 실시간 게임 페이지에서 해당 장소와 대화할 때 나타나는 링크.
+export const LINKS = {
+  library: { label: '블로그 열기', url: 'https://medium.com/painting-mini' },
+  studio: { label: '작품 보러 가기', url: 'https://www.instagram.com/painting_mini/' },
+  mailbox: { label: '메일 쓰기', url: 'mailto:yoo8960@gmail.com' },
+};
