@@ -1,0 +1,27 @@
+services:
+  game:
+    build: .
+    restart: unless-stopped
+    environment:
+      PROFILE_URL: https://github.com/yuJaeWoo#play
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - save:/app/data
+
+  # HTTPS 인증서를 자동으로 발급하는 웹 서버. 이미 nginx 등을 쓰고 있다면 켜지 않아도 된다.
+  caddy:
+    image: caddy:2-alpine
+    profiles: [https]
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${GAME_DOMAIN:-localhost} --to game:3000
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy:/data
+    depends_on: [game]
+
+volumes:
+  save:
+  caddy:
